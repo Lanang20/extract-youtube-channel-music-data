@@ -1,0 +1,108 @@
+from googleapiclient.discovery import build
+import pandas as pd
+
+# Masukkan API key Anda di sini
+API_KEY = 'API_KEY_ANDA'
+
+# Buat objek YouTube Data API v3
+youtube = build('youtube', 'v3', developerKey=API_KEY)
+
+# Kata kunci untuk channel cover
+cover_keywords = ['cover']
+
+# Kata kunci untuk channel original (official)
+original_keywords = ['official']
+
+# Membuat list untuk menyimpan data channel musik Indonesia
+channels = []
+
+# Mengatur counter untuk nomor urut
+counter = 1
+
+# Inisialisasi variabel untuk pagination
+nextPageToken_channels = None
+
+# Loop untuk mengambil channel tanpa batas
+while True:
+    request = youtube.search().list(
+        part='snippet',
+        type='channel',
+        q='musik',  # Mencari channel dengan kata pencarian "musik"
+        regionCode='ID',
+        publishedAfter='2023-05-31T00:00:00Z',
+        publishedBefore='2023-07-01T00:00:00Z',
+        maxResults=50,
+        pageToken=nextPageToken_channels
+    )
+    response = request.execute()
+
+    for item in response['items']:
+        channelId = item['id']['channelId']
+        channelTitle = item['snippet']['title']
+        channelDescription = item['snippet'].get('description', '').lower()
+        channelPublishedAt = pd.to_datetime(item['snippet']['publishedAt']).strftime('%Y-%m-%d %H:%M:%S')
+        channelData = youtube.channels().list(
+            part='statistics',
+            id=channelId
+        ).execute()['items'][0]['statistics']
+        subscriberCount = int(channelData.get('subscriberCount', 0))
+        videoCount = int(channelData.get('videoCount', 0))
+        viewCount = int(channelData.get('viewCount', 0))
+
+        # Menentukan kategori channel (cover atau original)
+        kategori = 'Cover'
+        for keyword in cover_keywords:
+            if keyword in channelTitle.lower() or keyword in channelDescription:
+                kategori = 'Cover'
+                break
+        for keyword in original_keywords:
+            if keyword in channelTitle.lower() or keyword in channelDescription:
+                kategori = 'Official'
+                break
+
+        # Mendapatkan total like dari semua video channel
+        totalLike = 0
+        nextPageToken_videos = None
+        while True:
+            videos_request = youtube.search().list(
+                part='id',
+                channelId=channelId,
+                type='video',
+                maxResults=50,
+                pageToken=nextPageToken_videos
+            ).execute()
+            videoIds = ','.join([video['id']['videoId'] for video in videos_request['items'] if 'videoId' in video['id']])
+            if videoIds:  # Memastikan tidak mengirim request kosong
+                videoStatistics = youtube.videos().list(
+                    part='statistics',
+                    id=videoIds
+                ).execute()
+                for video in videoStatistics['items']:
+                    totalLike += int(video['statistics'].get('likeCount', 0))
+            nextPageToken_videos = videos_request.get('nextPageToken')
+            if not nextPageToken_videos:
+                break
+
+        channels.append({
+            'No.': counter,
+            'Id Channel': channelId,
+            'Nama Channel': channelTitle,
+            'Tanggal Publikasi Channel': channelPublishedAt,
+            'Total Subscriber': subscriberCount,
+            'Total Video': videoCount,
+            'Total View': viewCount,
+            'Total Like': totalLike,
+            'Kategori': kategori
+        })
+        counter += 1
+
+    nextPageToken_channels = response.get('nextPageToken')
+    if not nextPageToken_channels:
+        break
+
+# Mengubah data ke dalam file Excel
+df = pd.DataFrame(channels)
+
+# Simpan ke file Excel
+df.to_excel('#6 Data_channelMusik_2023.xlsx', index=False)
+print("Data berhasil disimpan")

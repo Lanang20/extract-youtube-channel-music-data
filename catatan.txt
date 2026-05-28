@@ -1,0 +1,21 @@
+1. Data channel yang didapatkan berdasarkan kriteria berikut:
+   • Channel yang memiliki kata “musik” di judul channel (nama channel) atau deskripsi channel.
+   • Channel yang berasal dari wilayah Indonesia.
+   • Channel dengan periode waktu tertentu.
+2. Dalam pengambilan data channel, saya mengambil data perbulan. Misalkan, saya mengambil data bulan Januari pada tahun 2018 terlebih dahulu, kemudian data bulan Februari 2018, dan seterusnya hingga tahun 2024. Hal ini saya lakukan karena quota YouTube Data API dalam kurun waktu 24 jam hanya sebesar 10.000 quota. Sehingga tidak bisa mengambil data dalam jumlah yang banyak dalam waktu singkat. Data channel perbulan tersebut akan diubah menjadi file excel oleh kode program. Kemudian dari banyaknya file excel tersebut saya lakukan pengecekan manual secara satu persatu dan kemudian saya simpan seluruh data tersebut menjadi satu file excel saja.
+3. Data total subscriber, total video, total view, dan total like pasti akan berubah seiring berjalannya waktu.
+4. Distribusi data:
+   - 2018 = 46
+   - 2019 = 62
+   - 2020 = 93
+   - 2021 = 60
+   - 2022 = 170
+   - 2023 = 199
+   - 2024 (hanya sampai tgl 7 Maret) = 73
+   TOTAL = 703
+5. Untuk kategori video:
+   Official (Original):
+	- Channel yang memiliki konten asli musik buatan mereka sendiri.
+	- Meskipun ada beberapa lagu yang mereka cover, apabila jumlah konten originalnya banyak, tetap saya masukan ke dalam kategori Official.
+   Cover: Selain channel yang memiliki konten musik original mereka sendiri, semuanya saya masukan ke dalam kategori ini, baik channel reuploder, channel lirik, maupun channel cover asli.
+   Oleh karena itu, apabila bapak ingin melakukan pengecekan ulang, harap perhatikan bagian kategori. Karena persepsi saya terkait channel official atau cover, mungkin berbeda dengan bapak. Serta kemungkinan adanya kesalahan meskipun sudah saya cek secara manual satu persatu.
